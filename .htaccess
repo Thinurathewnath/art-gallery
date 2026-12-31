@@ -1,0 +1,9 @@
+# Apache / XAMPP hardening for the flat project layout.
+Options -Indexes
+
+<FilesMatch "\.(db|sqlite|sqlite3|bat|md|log)$">
+    Require all denied
+</FilesMatch>
+
+RedirectMatch 403 ^/includes/
+RedirectMatch 403 ^/(config\.php|google-config(\.example)?\.php|setup_db\.php|router\.php)$

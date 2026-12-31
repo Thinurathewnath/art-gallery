@@ -1,0 +1,20 @@
+# Local secrets (never commit Google Client ID overrides)
+google-config.php
+.env
+
+# Runtime database files (auto-created on first run / setup_db.php)
+art_gallery.db
+art_gallery.db-wal
+art_gallery.db-shm
+art_gallery.db-journal
+
+# User uploads
+uploads/*
+!uploads/.gitkeep
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log
+.vscode/
+.idea/
