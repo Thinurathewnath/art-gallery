@@ -36,7 +36,6 @@ if errorlevel 1 (
 
 echo.
 echo Starting Serendib Gallery at http://127.0.0.1:%PORT%
-echo Demo login: demo@example.com / demo123
 echo Press Ctrl+C to stop.
 echo.
 "%PHP_EXE%" -S 127.0.0.1:%PORT% -t "%~dp0" "%~dp0router.php"

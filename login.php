@@ -68,7 +68,7 @@ include __DIR__ . '/includes/header.php';
                 <input type="hidden" name="csrf" value="<?= e(csrf_token()) ?>">
                 <div class="field">
                     <label for="email">Email address</label>
-                    <input type="email" id="email" name="email" value="<?= e($_POST['email'] ?? '') ?>" placeholder="demo@example.com" autocomplete="email" maxlength="190" required>
+                    <input type="email" id="email" name="email" value="<?= e($_POST['email'] ?? '') ?>" placeholder="you@example.com" autocomplete="email" maxlength="190" required>
                 </div>
                 <div class="field">
                     <label for="password">Password</label>
@@ -78,11 +78,6 @@ include __DIR__ . '/includes/header.php';
             </form>
 
             <?php $googleAction = 'signin_with'; include __DIR__ . '/includes/google_signin.php'; ?>
-
-            <div class="demo-hint">
-                <span>Demo curator: <strong>demo@example.com</strong> / <strong>demo123</strong></span>
-                <button type="button" class="demo-fill" data-demo-fill>Fill demo login</button>
-            </div>
 
             <p class="auth-footer-note">New to Serendib Gallery? <a href="signup.php">Create an account</a></p>
         </div>

@@ -31,5 +31,4 @@ echo "Schema version: {$version}\n";
 echo "Artworks: {$artCount}\n";
 echo "Users: {$userCount}\n";
 echo "Saved works (likes): {$likeCount}\n";
-echo "Demo login: demo@example.com / demo123\n";
 echo "Start the app with setup.bat (or: php -S 127.0.0.1:8080 router.php)\n";

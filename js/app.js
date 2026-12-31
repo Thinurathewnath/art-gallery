@@ -270,19 +270,6 @@
     });
   });
 
-  // Demo login helper
-  document.querySelectorAll('[data-demo-fill]').forEach((button) => {
-    button.addEventListener('click', () => {
-      const form = button.closest('.auth-panel')?.querySelector('form');
-      if (!form) return;
-      const email = form.querySelector('input[name="email"]');
-      const password = form.querySelector('input[name="password"]');
-      if (email) email.value = 'demo@example.com';
-      if (password) password.value = 'demo123';
-      form.querySelector('button[type="submit"]')?.focus();
-    });
-  });
-
   // Artwork upload dropzone + preview
   const uploadForm = document.querySelector('[data-upload-form]');
   if (uploadForm) {

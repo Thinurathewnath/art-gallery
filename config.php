@@ -12,7 +12,7 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-const GALLERY_SCHEMA_VERSION = 3;
+const GALLERY_SCHEMA_VERSION = 4;
 
 $googleConfigFile = __DIR__ . '/google-config.php';
 if (is_file($googleConfigFile)) {
@@ -385,12 +385,6 @@ function gallery_seed_content(PDO $conn): void
         }
     }
 
-    $userCount = (int)$conn->query('SELECT COUNT(*) FROM users')->fetchColumn();
-    if ($userCount === 0) {
-        $hash = password_hash('demo123', PASSWORD_BCRYPT);
-        $conn->prepare("INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)")
-            ->execute(['demo', 'demo@example.com', $hash, 'curator']);
-    }
 }
 
 function gallery_reconcile_likes(PDO $conn): void
@@ -419,6 +413,22 @@ function gallery_reconcile_likes(PDO $conn): void
     }
 }
 
+function gallery_remove_default_demo_account(PDO $conn): void
+{
+    if (!gallery_table_exists($conn, 'users')) {
+        return;
+    }
+
+    $lookup = $conn->prepare('SELECT id, password FROM users WHERE LOWER(email) = LOWER(?) LIMIT 1');
+    $lookup->execute(['demo@example.com']);
+    $user = $lookup->fetch();
+
+    if ($user && password_verify('demo123', (string)$user['password'])) {
+        $delete = $conn->prepare('DELETE FROM users WHERE id = ?');
+        $delete->execute([(int)$user['id']]);
+    }
+}
+
 function gallery_init_db(PDO $conn): void
 {
     $version = (int)$conn->query('PRAGMA user_version')->fetchColumn();
@@ -438,6 +448,22 @@ function gallery_init_db(PDO $conn): void
                 $conn->exec('ALTER TABLE users ADD COLUMN avatar_url TEXT NULL');
             }
             $conn->exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_users_google_sub ON users(google_sub) WHERE google_sub IS NOT NULL');
+            gallery_remove_default_demo_account($conn);
+            $conn->exec('PRAGMA user_version = ' . GALLERY_SCHEMA_VERSION);
+            $conn->commit();
+            return;
+        } catch (Throwable $e) {
+            if ($conn->inTransaction()) {
+                $conn->rollBack();
+            }
+            throw $e;
+        }
+    }
+
+    if ($version === 3 && gallery_table_exists($conn, 'users')) {
+        $conn->beginTransaction();
+        try {
+            gallery_remove_default_demo_account($conn);
             $conn->exec('PRAGMA user_version = ' . GALLERY_SCHEMA_VERSION);
             $conn->commit();
             return;
@@ -471,6 +497,7 @@ function gallery_init_db(PDO $conn): void
         }
 
         gallery_seed_content($conn);
+        gallery_remove_default_demo_account($conn);
         gallery_reconcile_likes($conn);
         $conn->exec('PRAGMA user_version = ' . GALLERY_SCHEMA_VERSION);
         $conn->commit();
